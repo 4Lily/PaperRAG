@@ -1,0 +1,46 @@
+name: paperrag
+
+services:
+  milvus:
+    restart: unless-stopped
+    profiles: [milvus]
+    image: milvusdb/milvus:v2.5.14
+    command: [milvus, run, standalone]
+    environment:
+      ETCD_USE_EMBED: "true"
+      ETCD_DATA_DIR: /var/lib/milvus/etcd
+      ETCD_CONFIG_PATH: /milvus/configs/embedEtcd.yaml
+      COMMON_STORAGETYPE: local
+    ports:
+      - "127.0.0.1:19530:19530"
+    volumes:
+      - milvus-data:/var/lib/milvus
+      - ./milvus-etcd.yaml:/milvus/configs/embedEtcd.yaml:ro
+    healthcheck:
+      test: [CMD, curl, -f, "http://localhost:9091/healthz"]
+      interval: 15s
+      timeout: 5s
+      start_period: 90s
+      retries: 5
+
+  neo4j:
+    restart: unless-stopped
+    profiles: [neo4j]
+    image: neo4j:5.18
+    environment:
+      NEO4J_AUTH: neo4j/${NEO4J_PASSWORD:-paperrag-local}
+    ports:
+      - "127.0.0.1:7474:7474"
+      - "127.0.0.1:7687:7687"
+    volumes:
+      - neo4j-data:/data
+    healthcheck:
+      test: [CMD-SHELL, 'cypher-shell -u neo4j -p "$${NEO4J_AUTH#neo4j/}" "RETURN 1" >/dev/null']
+      interval: 15s
+      timeout: 10s
+      start_period: 60s
+      retries: 8
+
+volumes:
+  milvus-data:
+  neo4j-data:

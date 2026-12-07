@@ -1,0 +1,14 @@
+.conda/
+.ocr/
+models/
+.env
+.env.*
+!.env.example
+__pycache__/
+code/vector_index/*
+.conda-bootstrap/
+.docker-wsl/
+*.pyc
+vector_index/
+volumes/
+data/raw_html/
